@@ -1,35 +1,31 @@
-name: APK Derle
-
+name: APK derle
 on:
   push:
-    branches: [ main, master ]
   workflow_dispatch:
-
 jobs:
   build:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
-
+      - name: Dosyaları klasörlere yerleştir
+        run: |
+          mkdir -p app/src/main/java/com/example/seslioku app/src/main/res/values app/src/main/res/values-night app/src/main/res/drawable
+          mv *.kt app/src/main/java/com/example/seslioku/
+          mv AndroidManifest.xml app/src/main/
+          mv app-build.gradle.kts app/build.gradle.kts
+          mv proguard-rules.pro app/
+          mv strings.xml themes.xml app/src/main/res/values/
+          mv themes-night.xml app/src/main/res/values-night/themes.xml
+          mv ic_launcher.xml ic_notif.xml app/src/main/res/drawable/
       - uses: actions/setup-java@v4
         with:
           distribution: temurin
-          java-version: '17'
-
-      - name: Zip ac ve APK derle
-        run: |
-          set -e
-          ZIP=$(ls *.zip | head -1)
-          mkdir -p _src
-          unzip -q -o "$ZIP" -d _src
-          GR=$(find _src -name gradlew -type f | head -1)
-          cd "$(dirname "$GR")"
-          chmod +x gradlew
-          ./gradlew assembleDebug --stacktrace
-          cp app/build/outputs/apk/debug/app-debug.apk "$GITHUB_WORKSPACE/ekitap-okuyucu.apk"
-
-      - name: APK dosyasini yukle
-        uses: actions/upload-artifact@v4
+          java-version: 17
+      - uses: gradle/actions/setup-gradle@v4
         with:
-          name: ekitap-okuyucu-apk
-          path: ekitap-okuyucu.apk
+          gradle-version: 8.9
+      - run: gradle assembleDebug --no-daemon
+      - uses: actions/upload-artifact@v4
+        with:
+          name: SesliOkuyucu-debug-apk
+          path: app/build/outputs/apk/debug/app-debug.apk
