@@ -7,6 +7,10 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
+      - name: Zip varsa aç
+        run: |
+          for z in *.zip; do if [ -f "$z" ]; then unzip -o -q "$z"; fi; done
+          ls
       - name: Dosyaları klasörlere yerleştir
         run: |
           mkdir -p app/src/main/java/com/example/seslioku app/src/main/res/values app/src/main/res/values-night app/src/main/res/drawable
